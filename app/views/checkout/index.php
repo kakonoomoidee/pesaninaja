@@ -10,56 +10,129 @@
 
     <form action="<?= BASE_URL ?>/checkout" method="POST" id="checkout-form">
         <?= csrfField() ?>
+        <input type="hidden" id="delivery_mode" name="delivery_mode" value="main">
+        <input type="hidden" id="selected_address_id" name="address_id" value="">
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- Delivery Information -->
             <div class="lg:col-span-2 space-y-6">
                 <div class="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
                     <h2 class="text-xl font-bold text-white mb-5 flex items-center gap-2">
-                        <?= renderIcon('user', 'w-5 h-5 text-amber-400') ?>
-                        Delivery Information
+                        <?= renderIcon('location', 'w-5 h-5 text-amber-400') ?>
+                        Delivery Address
                     </h2>
 
-                    <div class="space-y-5">
-                        <div>
-                            <label for="customer_name" class="block text-sm font-semibold text-gray-300 mb-2">Full Name *</label>
-                            <input type="text" id="customer_name" name="customer_name" required
-                                   class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
-                                   placeholder="Enter your full name"
-                                   value="<?= sanitize($user['full_name'] ?? '') ?>">
-                            <p class="text-xs text-gray-600 mt-1">Name of the person receiving the order.</p>
+                    <!-- Delivery Mode Tabs -->
+                    <div class="flex flex-wrap gap-2 mb-6" id="delivery-tabs">
+                        <button type="button" class="delivery-tab active-tab px-4 py-2.5 rounded-xl text-sm font-bold border transition-all duration-200 bg-amber-500 text-gray-900 border-amber-500" data-mode="main">
+                            Main Address
+                        </button>
+                        <?php if (!empty($savedAddresses)): ?>
+                        <button type="button" class="delivery-tab px-4 py-2.5 rounded-xl text-sm font-bold border transition-all duration-200 bg-gray-900/50 text-gray-400 border-gray-700/50 hover:border-gray-600" data-mode="saved">
+                            Saved Addresses (<?= count($savedAddresses) ?>)
+                        </button>
+                        <?php endif; ?>
+                        <button type="button" class="delivery-tab px-4 py-2.5 rounded-xl text-sm font-bold border transition-all duration-200 bg-gray-900/50 text-gray-400 border-gray-700/50 hover:border-gray-600" data-mode="manual">
+                            Other Address
+                        </button>
+                    </div>
+
+                    <!-- Panel A: Main Address -->
+                    <div id="panel-main" class="delivery-panel">
+                        <?php if ($mainAddress): ?>
+                        <div class="bg-gray-900/30 border border-gray-700/30 rounded-xl p-5">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="bg-amber-500/10 text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-500/20"><?= sanitize($mainAddress['label']) ?></span>
+                                <span class="bg-emerald-500/10 text-emerald-400 text-xs font-bold px-2 py-0.5 rounded-full border border-emerald-500/20">Main</span>
+                            </div>
+                            <p class="text-white font-semibold"><?= sanitize($mainAddress['recipient_name']) ?></p>
+                            <?php if ($mainAddress['phone']): ?>
+                            <p class="text-sm text-gray-400 mt-1"><?= sanitize($mainAddress['phone']) ?></p>
+                            <?php endif; ?>
+                            <p class="text-sm text-gray-300 mt-2"><?= sanitize($mainAddress['full_address']) ?></p>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <?php else: ?>
+                        <div class="bg-gray-900/30 border border-gray-700/30 rounded-xl p-5">
+                            <p class="text-white font-semibold"><?= sanitize($user['full_name'] ?? '') ?></p>
+                            <?php if ($user['phone']): ?>
+                            <p class="text-sm text-gray-400 mt-1"><?= sanitize($user['phone']) ?></p>
+                            <?php endif; ?>
+                            <p class="text-sm text-gray-300 mt-2"><?= sanitize($user['address'] ?? 'No address saved') ?></p>
+                            <p class="text-xs text-gray-600 mt-3">You can save and manage addresses in your <a href="<?= BASE_URL ?>/profile" class="text-amber-400 hover:text-amber-300 underline">Profile</a>.</p>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Panel B: Saved Addresses -->
+                    <?php if (!empty($savedAddresses)): ?>
+                    <div id="panel-saved" class="delivery-panel hidden">
+                        <div class="space-y-3">
+                            <?php foreach ($savedAddresses as $sAddr): ?>
+                            <label class="saved-address-option block bg-gray-900/30 border border-gray-700/30 rounded-xl p-4 cursor-pointer hover:border-amber-500/30 transition-all" data-addr-id="<?= $sAddr['id'] ?>">
+                                <div class="flex items-start gap-3">
+                                    <input type="radio" name="address_selection" value="<?= $sAddr['id'] ?>" class="mt-1 accent-amber-500"
+                                           <?= $sAddr['is_main'] ? 'checked' : '' ?>>
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="text-sm font-bold text-amber-400"><?= sanitize($sAddr['label']) ?></span>
+                                            <?php if ($sAddr['is_main']): ?>
+                                            <span class="bg-emerald-500/10 text-emerald-400 text-xs font-bold px-2 py-0.5 rounded-full border border-emerald-500/20">Main</span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <p class="text-sm text-white font-medium"><?= sanitize($sAddr['recipient_name']) ?></p>
+                                        <?php if ($sAddr['phone']): ?>
+                                        <p class="text-xs text-gray-500"><?= sanitize($sAddr['phone']) ?></p>
+                                        <?php endif; ?>
+                                        <p class="text-xs text-gray-400 mt-1"><?= sanitize($sAddr['full_address']) ?></p>
+                                    </div>
+                                </div>
+                            </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+
+                    <!-- Panel C: Manual Input -->
+                    <div id="panel-manual" class="delivery-panel hidden">
+                        <div class="space-y-5">
+                            <div>
+                                <label for="customer_name" class="block text-sm font-semibold text-gray-300 mb-2">Recipient Name *</label>
+                                <input type="text" id="customer_name" name="customer_name"
+                                       class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                                       placeholder="Full name of the person receiving the order">
+                            </div>
                             <div>
                                 <label for="customer_phone" class="block text-sm font-semibold text-gray-300 mb-2">Phone Number</label>
                                 <input type="tel" id="customer_phone" name="customer_phone"
                                        class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
-                                       placeholder="e.g., 081234567890"
-                                       value="<?= sanitize($user['phone'] ?? '') ?>">
-                                <p class="text-xs text-gray-600 mt-1">Active number for delivery contact.</p>
+                                       placeholder="e.g., 081234567890">
                             </div>
                             <div>
-                                <label for="notes" class="block text-sm font-semibold text-gray-300 mb-2">Order Notes</label>
-                                <input type="text" id="notes" name="notes"
-                                       class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
-                                       placeholder="e.g., Extra spicy, no onion">
-                                <p class="text-xs text-gray-600 mt-1">Special instructions for the kitchen.</p>
+                                <label for="customer_address" class="block text-sm font-semibold text-gray-300 mb-2">Delivery Address *</label>
+                                <textarea id="customer_address" name="customer_address" rows="3"
+                                          class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all resize-none"
+                                          placeholder="Complete street address, building name, floor, landmark"></textarea>
                             </div>
-                        </div>
-                        <div>
-                            <label for="customer_address" class="block text-sm font-semibold text-gray-300 mb-2">Delivery Address</label>
-                            <textarea id="customer_address" name="customer_address" rows="3"
-                                      class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all resize-none"
-                                      placeholder="e.g., Jl. Sudirman No. 123, RT 01/RW 02, Jakarta Selatan"><?= sanitize($user['address'] ?? '') ?></textarea>
-                            <p class="text-xs text-gray-600 mt-1">Complete address including building name, floor, or nearby landmark.</p>
                         </div>
                     </div>
                 </div>
 
+                <!-- Order Notes -->
+                <div class="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
+                    <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <?= renderIcon('clipboard', 'w-5 h-5 text-amber-400') ?>
+                        Order Notes
+                    </h2>
+                    <input type="text" id="notes" name="notes"
+                           class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                           placeholder="e.g., Extra spicy, no onion, ring the bell">
+                    <p class="text-xs text-gray-600 mt-1">Special instructions for the kitchen or delivery.</p>
+                </div>
+
                 <!-- Order Items Review -->
                 <div class="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
-                    <h2 class="text-xl font-bold text-white mb-5 flex items-center gap-2">
-                        <?= renderIcon('clipboard', 'w-5 h-5 text-amber-400') ?>
+                    <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <?= renderIcon('cart', 'w-5 h-5 text-amber-400') ?>
                         Order Items
                     </h2>
 

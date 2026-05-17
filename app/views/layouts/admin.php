@@ -79,6 +79,10 @@ $adminRecentPending = $adminOrderModel->getRecentPending(3);
                     <?= renderIcon('eye', 'w-5 h-5') ?>
                     <span>View Site</span>
                 </a>
+                <a href="<?= BASE_URL ?>/profile" id="sidebar-profile" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50 transition-all">
+                    <?= renderIcon('user', 'w-5 h-5') ?>
+                    <span>My Profile</span>
+                </a>
             </nav>
 
             <!-- User Info -->

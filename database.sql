@@ -23,6 +23,22 @@ CREATE TABLE IF NOT EXISTS users (
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------
+-- User addresses table
+-- Stores multiple saved delivery addresses per user
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS user_addresses (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    label VARCHAR(50) NOT NULL,
+    recipient_name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20) DEFAULT NULL,
+    full_address TEXT NOT NULL,
+    is_main TINYINT(1) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
 -- Categories table
 -- Organizes menu items into logical groups
 -- ------------------------------------------------------------

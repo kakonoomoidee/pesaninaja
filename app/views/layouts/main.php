@@ -77,7 +77,9 @@ if (isLoggedIn() && !isAdmin()) {
                     <?php endif; ?>
 
                     <div class="w-px h-6 bg-gray-800 mx-2"></div>
-                    <span class="text-sm text-gray-500 px-2"><?= sanitize($_SESSION['full_name'] ?? '') ?></span>
+                    <a href="<?= BASE_URL ?>/profile" id="nav-profile" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50 transition-all duration-200">
+                        <?= renderIcon('user', 'w-4 h-4 inline-block mr-1 -mt-0.5') ?> <?= sanitize($_SESSION['full_name'] ?? '') ?>
+                    </a>
                     <a href="<?= BASE_URL ?>/logout" id="nav-logout" class="px-4 py-2 rounded-lg text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all duration-200">
                         <?= renderIcon('logout', 'w-4 h-4 inline-block mr-1 -mt-0.5') ?> Logout
                     </a>
@@ -112,6 +114,7 @@ if (isLoggedIn() && !isAdmin()) {
                 <a href="<?= BASE_URL ?>/admin" class="block px-4 py-3 rounded-lg text-sm font-medium text-amber-400 hover:bg-amber-500/10">Dashboard</a>
                 <?php endif; ?>
                 <div class="border-t border-gray-800/50 my-2"></div>
+                <a href="<?= BASE_URL ?>/profile" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50">My Profile</a>
                 <a href="<?= BASE_URL ?>/logout" class="block px-4 py-3 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10">Logout</a>
             <?php else: ?>
                 <a href="<?= BASE_URL ?>/login" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50">Login</a>

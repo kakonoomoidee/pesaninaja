@@ -189,4 +189,88 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Checkout: delivery mode tab switching
+    var deliveryTabs = document.getElementById('delivery-tabs');
+    var deliveryModeInput = document.getElementById('delivery_mode');
+    var selectedAddressInput = document.getElementById('selected_address_id');
+
+    if (deliveryTabs && deliveryModeInput) {
+        deliveryTabs.addEventListener('click', function (e) {
+            var tab = e.target.closest('.delivery-tab');
+            if (!tab) return;
+
+            var mode = tab.getAttribute('data-mode');
+            deliveryModeInput.value = mode;
+
+            deliveryTabs.querySelectorAll('.delivery-tab').forEach(function (t) {
+                t.classList.remove('bg-amber-500', 'text-gray-900', 'border-amber-500');
+                t.classList.add('bg-gray-900/50', 'text-gray-400', 'border-gray-700/50');
+            });
+
+            tab.classList.remove('bg-gray-900/50', 'text-gray-400', 'border-gray-700/50');
+            tab.classList.add('bg-amber-500', 'text-gray-900', 'border-amber-500');
+
+            document.querySelectorAll('.delivery-panel').forEach(function (panel) {
+                panel.classList.add('hidden');
+            });
+
+            var targetPanel = document.getElementById('panel-' + mode);
+            if (targetPanel) {
+                targetPanel.classList.remove('hidden');
+            }
+        });
+    }
+
+    // Checkout: saved address radio selection
+    var savedAddressOptions = document.querySelectorAll('.saved-address-option');
+    savedAddressOptions.forEach(function (option) {
+        option.addEventListener('click', function () {
+            var radio = option.querySelector('input[type="radio"]');
+            radio.checked = true;
+
+            if (selectedAddressInput) {
+                selectedAddressInput.value = radio.value;
+            }
+
+            savedAddressOptions.forEach(function (o) {
+                o.classList.remove('border-amber-500/50', 'bg-amber-500/5');
+                o.classList.add('border-gray-700/30');
+            });
+
+            option.classList.remove('border-gray-700/30');
+            option.classList.add('border-amber-500/50', 'bg-amber-500/5');
+        });
+    });
+
+    // Profile: address label pill selection with Other toggle
+    var addressLabelPills = document.getElementById('address-label-pills');
+    var addressLabelInput = document.getElementById('address_label');
+    var customLabelWrapper = document.getElementById('custom-label-wrapper');
+
+    if (addressLabelPills && addressLabelInput) {
+        addressLabelPills.addEventListener('click', function (e) {
+            var pill = e.target.closest('.address-label-pill');
+            if (!pill) return;
+
+            var label = pill.getAttribute('data-label');
+            addressLabelInput.value = label;
+
+            addressLabelPills.querySelectorAll('.address-label-pill').forEach(function (p) {
+                p.classList.remove('bg-amber-500', 'text-gray-900', 'border-amber-500');
+                p.classList.add('bg-gray-900/50', 'text-gray-400', 'border-gray-700/50');
+            });
+
+            pill.classList.remove('bg-gray-900/50', 'text-gray-400', 'border-gray-700/50');
+            pill.classList.add('bg-amber-500', 'text-gray-900', 'border-amber-500');
+
+            if (customLabelWrapper) {
+                if (label === 'Other') {
+                    customLabelWrapper.classList.remove('hidden');
+                } else {
+                    customLabelWrapper.classList.add('hidden');
+                }
+            }
+        });
+    }
+
 });

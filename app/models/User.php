@@ -3,8 +3,8 @@
 /**
  * User model for authentication and user management.
  *
- * Handles user creation, retrieval, and authentication operations
- * using PDO prepared statements for secure database interaction.
+ * Handles user creation, retrieval, profile updates, password changes,
+ * and authentication operations using PDO prepared statements.
  */
 class User
 {
@@ -59,6 +59,25 @@ class User
     }
 
     /**
+     * Find a user by email while excluding a specific user ID.
+     *
+     * Used during profile updates to check email uniqueness without
+     * flagging the current user's own email as a duplicate.
+     *
+     * @param string $email     The email address to search for.
+     * @param int    $excludeId The user ID to exclude from the search.
+     * @return array|false The conflicting user record or false if no conflict.
+     */
+    public function findByEmailExcluding(string $email, int $excludeId)
+    {
+        $stmt = $this->db->prepare(
+            'SELECT * FROM users WHERE email = :email AND id != :id'
+        );
+        $stmt->execute(['email' => $email, 'id' => $excludeId]);
+        return $stmt->fetch();
+    }
+
+    /**
      * Create a new user account with hashed password.
      *
      * @param array $data Associative array with keys: username, email, password, full_name, phone, address.
@@ -101,7 +120,7 @@ class User
     }
 
     /**
-     * Update a user's profile information.
+     * Update a user's profile information including email.
      *
      * @param int   $id   The user ID to update.
      * @param array $data Associative array of fields to update.
@@ -110,14 +129,31 @@ class User
     public function update(int $id, array $data): bool
     {
         $stmt = $this->db->prepare(
-            'UPDATE users SET full_name = :full_name, phone = :phone, address = :address WHERE id = :id'
+            'UPDATE users SET full_name = :full_name, email = :email, phone = :phone, address = :address WHERE id = :id'
         );
 
         return $stmt->execute([
             'id'        => $id,
             'full_name' => $data['full_name'],
+            'email'     => $data['email'],
             'phone'     => $data['phone'] ?? null,
             'address'   => $data['address'] ?? null,
+        ]);
+    }
+
+    /**
+     * Update a user's password with a new hashed value.
+     *
+     * @param int    $id       The user ID.
+     * @param string $password The new plaintext password to hash and store.
+     * @return bool True on successful update.
+     */
+    public function updatePassword(int $id, string $password): bool
+    {
+        $stmt = $this->db->prepare('UPDATE users SET password = :password WHERE id = :id');
+        return $stmt->execute([
+            'id'       => $id,
+            'password' => password_hash($password, PASSWORD_DEFAULT),
         ]);
     }
 

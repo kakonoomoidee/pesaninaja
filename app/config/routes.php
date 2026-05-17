@@ -51,6 +51,39 @@ switch (true) {
         break;
 
     // --------------------------------------------------------
+    // Profile Routes (Authenticated)
+    // --------------------------------------------------------
+    case $url === 'profile' && $method === 'GET':
+        $controller = new ProfileController();
+        $controller->edit();
+        break;
+
+    case $url === 'profile/update' && $method === 'POST':
+        $controller = new ProfileController();
+        $controller->update();
+        break;
+
+    case $url === 'profile/address/add' && $method === 'POST':
+        $controller = new ProfileController();
+        $controller->addAddress();
+        break;
+
+    case preg_match('/^profile\/address\/update\/(\d+)$/', $url, $matches) && $method === 'POST':
+        $controller = new ProfileController();
+        $controller->updateAddress($matches[1]);
+        break;
+
+    case preg_match('/^profile\/address\/delete\/(\d+)$/', $url, $matches) && $method === 'POST':
+        $controller = new ProfileController();
+        $controller->deleteAddress($matches[1]);
+        break;
+
+    case preg_match('/^profile\/address\/main\/(\d+)$/', $url, $matches) && $method === 'POST':
+        $controller = new ProfileController();
+        $controller->setMainAddress($matches[1]);
+        break;
+
+    // --------------------------------------------------------
     // Menu Routes (Public)
     // --------------------------------------------------------
     case $url === 'menu':

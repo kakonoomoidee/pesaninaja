@@ -3,7 +3,8 @@
  *
  * Handles interactive behaviors including mobile menu toggle,
  * flash alert auto-dismiss, payment proof image preview,
- * and star rating selection.
+ * star rating selection, password visibility toggle,
+ * and category pill selection.
  */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -111,5 +112,81 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    // Password visibility toggle
+    document.querySelectorAll('.password-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var targetId = btn.getAttribute('data-target');
+            var input = document.getElementById(targetId);
+            var iconEye = btn.querySelector('.icon-eye');
+            var iconEyeOff = btn.querySelector('.icon-eye-off');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                iconEye.classList.add('hidden');
+                iconEyeOff.classList.remove('hidden');
+            } else {
+                input.type = 'password';
+                iconEye.classList.remove('hidden');
+                iconEyeOff.classList.add('hidden');
+            }
+        });
+    });
+
+    // Category pill selection
+    var categoryPills = document.getElementById('category-pills');
+    var categoryInput = document.getElementById('category_id');
+
+    if (categoryPills && categoryInput) {
+        categoryPills.addEventListener('click', function (e) {
+            var pill = e.target.closest('.category-pill');
+            if (!pill) return;
+
+            categoryInput.value = pill.getAttribute('data-category-id');
+
+            categoryPills.querySelectorAll('.category-pill').forEach(function (p) {
+                p.classList.remove('bg-amber-500', 'text-gray-900', 'border-amber-500', 'shadow-lg', 'shadow-amber-500/20');
+                p.classList.add('bg-gray-900/50', 'text-gray-400', 'border-gray-700/50');
+            });
+
+            pill.classList.remove('bg-gray-900/50', 'text-gray-400', 'border-gray-700/50');
+            pill.classList.add('bg-amber-500', 'text-gray-900', 'border-amber-500', 'shadow-lg', 'shadow-amber-500/20');
+        });
+    }
+
+    // Price input: block dots/commas and show warning
+    var priceInput = document.getElementById('price');
+    var priceWarning = document.getElementById('price-warning');
+
+    if (priceInput && priceWarning) {
+        var warningTimer = null;
+
+        function showPriceWarning() {
+            priceWarning.classList.remove('hidden');
+            priceInput.classList.add('border-red-500/50');
+            priceInput.classList.remove('border-gray-700/50');
+
+            if (warningTimer) clearTimeout(warningTimer);
+            warningTimer = setTimeout(function () {
+                priceWarning.classList.add('hidden');
+                priceInput.classList.remove('border-red-500/50');
+                priceInput.classList.add('border-gray-700/50');
+            }, 3000);
+        }
+
+        priceInput.addEventListener('keydown', function (e) {
+            if (e.key === '.' || e.key === ',') {
+                e.preventDefault();
+                showPriceWarning();
+            }
+        });
+
+        priceInput.addEventListener('input', function () {
+            if (priceInput.value.includes('.') || priceInput.value.includes(',')) {
+                priceInput.value = priceInput.value.replace(/[.,]/g, '');
+                showPriceWarning();
+            }
+        });
+    }
 
 });

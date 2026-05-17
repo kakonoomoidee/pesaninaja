@@ -1,4 +1,24 @@
-<?php ob_start(); ?>
+<?php
+ob_start();
+
+$statusFlow = [
+    'pending'   => ['next' => 'confirmed', 'label' => 'Confirm Order',  'color' => 'bg-blue-500 hover:bg-blue-400 text-white'],
+    'confirmed' => ['next' => 'cooking',   'label' => 'Start Cooking',  'color' => 'bg-amber-500 hover:bg-amber-400 text-gray-900'],
+    'cooking'   => ['next' => 'ready',     'label' => 'Mark as Ready',  'color' => 'bg-emerald-500 hover:bg-emerald-400 text-white'],
+    'ready'     => ['next' => 'delivered',  'label' => 'Mark Delivered', 'color' => 'bg-violet-500 hover:bg-violet-400 text-white'],
+];
+
+$statusLabels = [
+    'pending'   => ['bg' => 'bg-yellow-500/10', 'text' => 'text-yellow-400', 'border' => 'border-yellow-500/20'],
+    'confirmed' => ['bg' => 'bg-blue-500/10',   'text' => 'text-blue-400',   'border' => 'border-blue-500/20'],
+    'cooking'   => ['bg' => 'bg-amber-500/10',   'text' => 'text-amber-400',  'border' => 'border-amber-500/20'],
+    'ready'     => ['bg' => 'bg-emerald-500/10', 'text' => 'text-emerald-400','border' => 'border-emerald-500/20'],
+    'delivered' => ['bg' => 'bg-green-500/10',   'text' => 'text-green-400',  'border' => 'border-green-500/20'],
+    'cancelled' => ['bg' => 'bg-red-500/10',     'text' => 'text-red-400',    'border' => 'border-red-500/20'],
+];
+
+$currentStatusStyle = $statusLabels[$order['status']] ?? $statusLabels['pending'];
+?>
 
 <a href="<?= BASE_URL ?>/admin/orders" class="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm font-medium mb-6 transition-colors">
     <?= renderIcon('arrow-left', 'w-4 h-4') ?> Back to Orders
@@ -26,21 +46,41 @@
             </div>
         </div>
 
-        <!-- Update Status -->
+        <!-- Order Status Actions -->
         <div class="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
-            <h2 class="text-lg font-bold text-white mb-4">Update Order Status</h2>
-            <form action="<?= BASE_URL ?>/admin/orders/status/<?= $order['id'] ?>" method="POST" class="flex flex-wrap items-center gap-3" id="update-status-form">
-                <?= csrfField() ?>
-                <select name="status" class="px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all flex-1">
-                    <?php foreach (['pending', 'confirmed', 'cooking', 'ready', 'delivered', 'cancelled'] as $s): ?>
-                    <option value="<?= $s ?>" <?= $order['status'] === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <button type="submit" class="px-5 py-3 bg-amber-500 hover:bg-amber-400 text-gray-900 font-bold rounded-xl transition-all hover:scale-105 active:scale-95 flex items-center gap-2">
-                    <?= renderIcon('check', 'w-5 h-5') ?>
-                    Update
-                </button>
-            </form>
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-lg font-bold text-white">Order Status</h2>
+                <span class="<?= $currentStatusStyle['bg'] ?> <?= $currentStatusStyle['text'] ?> <?= $currentStatusStyle['border'] ?> border text-sm font-bold px-4 py-1.5 rounded-full">
+                    <?= ucfirst($order['status']) ?>
+                </span>
+            </div>
+
+            <?php if (isset($statusFlow[$order['status']])): ?>
+                <?php $nextAction = $statusFlow[$order['status']]; ?>
+                <div class="flex flex-wrap gap-3">
+                    <form action="<?= BASE_URL ?>/admin/orders/status/<?= $order['id'] ?>" method="POST">
+                        <?= csrfField() ?>
+                        <input type="hidden" name="status" value="<?= $nextAction['next'] ?>">
+                        <button type="submit" class="px-5 py-3 <?= $nextAction['color'] ?> font-bold rounded-xl transition-all hover:scale-105 active:scale-95 flex items-center gap-2 shadow-lg">
+                            <?= renderIcon('check', 'w-5 h-5') ?>
+                            <?= $nextAction['label'] ?>
+                        </button>
+                    </form>
+
+                    <?php if ($order['status'] !== 'cancelled'): ?>
+                    <form action="<?= BASE_URL ?>/admin/orders/status/<?= $order['id'] ?>" method="POST">
+                        <?= csrfField() ?>
+                        <input type="hidden" name="status" value="cancelled">
+                        <button type="submit" class="px-5 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold rounded-xl border border-red-500/20 transition-all flex items-center gap-2" onclick="return confirm('Cancel this order?')">
+                            <?= renderIcon('x-circle', 'w-5 h-5') ?>
+                            Cancel Order
+                        </button>
+                    </form>
+                    <?php endif; ?>
+                </div>
+            <?php else: ?>
+                <p class="text-gray-500 text-sm">This order has reached its final status.</p>
+            <?php endif; ?>
         </div>
 
         <!-- Payment Proof -->

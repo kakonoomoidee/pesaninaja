@@ -171,4 +171,66 @@ class Order
 
         return $stats;
     }
+
+    /**
+     * Count active (in-progress) orders for a specific customer.
+     *
+     * @param int $userId The customer user ID.
+     * @return int The number of orders not yet delivered or cancelled.
+     */
+    public function countActiveByUserId(int $userId): int
+    {
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM orders WHERE user_id = :user_id AND status NOT IN ('delivered', 'cancelled')"
+        );
+        $stmt->execute(['user_id' => $userId]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Count all active orders system-wide awaiting processing or delivery.
+     *
+     * @return int The total number of non-terminal orders.
+     */
+    public function countAllActive(): int
+    {
+        $stmt = $this->db->query(
+            "SELECT COUNT(*) FROM orders WHERE status NOT IN ('delivered', 'cancelled')"
+        );
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Count orders requiring immediate admin action.
+     *
+     * @return int Orders with pending status or uploaded payment awaiting verification.
+     */
+    public function countPendingActions(): int
+    {
+        $stmt = $this->db->query(
+            "SELECT COUNT(*) FROM orders WHERE status = 'pending' OR payment_status = 'uploaded'"
+        );
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Retrieve recent pending orders for admin notification banner.
+     *
+     * @param int $limit Maximum number of orders to return.
+     * @return array List of recent pending orders with customer names.
+     */
+    public function getRecentPending(int $limit = 5): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT o.id, o.order_number, o.grand_total, o.created_at, u.full_name AS user_full_name
+             FROM orders o
+             JOIN users u ON o.user_id = u.id
+             WHERE o.status = 'pending'
+             ORDER BY o.created_at DESC
+             LIMIT :limit"
+        );
+        $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }

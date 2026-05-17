@@ -53,15 +53,27 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
                     <div>
                         <label for="password" class="block text-sm font-semibold text-gray-300 mb-2">Password *</label>
-                        <input type="password" id="password" name="password" required
-                               class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
-                               placeholder="Min. 6 characters">
+                        <div class="relative">
+                            <input type="password" id="password" name="password" required
+                                   class="w-full px-4 pr-12 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                                   placeholder="Min. 6 characters">
+                            <button type="button" class="password-toggle absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors" data-target="password">
+                                <span class="icon-eye"><?= renderIcon('eye', 'w-5 h-5') ?></span>
+                                <span class="icon-eye-off hidden"><?= renderIcon('eye-off', 'w-5 h-5') ?></span>
+                            </button>
+                        </div>
                     </div>
                     <div>
                         <label for="confirm_password" class="block text-sm font-semibold text-gray-300 mb-2">Confirm Password *</label>
-                        <input type="password" id="confirm_password" name="confirm_password" required
-                               class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
-                               placeholder="Repeat password">
+                        <div class="relative">
+                            <input type="password" id="confirm_password" name="confirm_password" required
+                                   class="w-full px-4 pr-12 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                                   placeholder="Repeat password">
+                            <button type="button" class="password-toggle absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors" data-target="confirm_password">
+                                <span class="icon-eye"><?= renderIcon('eye', 'w-5 h-5') ?></span>
+                                <span class="icon-eye-off hidden"><?= renderIcon('eye-off', 'w-5 h-5') ?></span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 

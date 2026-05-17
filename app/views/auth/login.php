@@ -33,8 +33,12 @@
                             <?= renderIcon('login', 'w-5 h-5') ?>
                         </span>
                         <input type="password" id="password" name="password" required
-                               class="w-full pl-12 pr-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                               class="w-full pl-12 pr-12 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
                                placeholder="Enter your password">
+                        <button type="button" class="password-toggle absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors" data-target="password">
+                            <span class="icon-eye"><?= renderIcon('eye', 'w-5 h-5') ?></span>
+                            <span class="icon-eye-off hidden"><?= renderIcon('eye-off', 'w-5 h-5') ?></span>
+                        </button>
                     </div>
                 </div>
 

@@ -271,6 +271,15 @@ class AdminController
         }
 
         $this->orderModel->updateStatus($id, $status);
+
+        $order = $this->orderModel->findById($id);
+        if ($order) {
+            $this->storeCustomerNotification(
+                $order['user_id'],
+                'Your order #' . $order['order_number'] . ' status has been updated to: ' . ucfirst($status)
+            );
+        }
+
         setFlash('success', 'Order status updated to: ' . ucfirst($status));
         redirect('/admin/orders/' . $id);
     }
@@ -292,6 +301,15 @@ class AdminController
 
         $this->orderModel->updatePaymentStatus($id, 'verified');
         $this->orderModel->updateStatus($id, 'confirmed');
+
+        $order = $this->orderModel->findById($id);
+        if ($order) {
+            $this->storeCustomerNotification(
+                $order['user_id'],
+                'Payment for order #' . $order['order_number'] . ' has been verified and confirmed.'
+            );
+        }
+
         setFlash('success', 'Payment verified and order confirmed.');
         redirect('/admin/orders/' . $id);
     }
@@ -312,6 +330,15 @@ class AdminController
         }
 
         $this->orderModel->updatePaymentStatus($id, 'rejected');
+
+        $order = $this->orderModel->findById($id);
+        if ($order) {
+            $this->storeCustomerNotification(
+                $order['user_id'],
+                'Payment for order #' . $order['order_number'] . ' was rejected. Please re-upload a valid proof.'
+            );
+        }
+
         setFlash('success', 'Payment rejected. Customer will be notified.');
         redirect('/admin/orders/' . $id);
     }
@@ -376,5 +403,40 @@ class AdminController
         $this->menuModel->deleteCategory($id);
         setFlash('success', 'Category deleted.');
         redirect('/admin/categories');
+    }
+
+    /**
+     * Store a notification message for a specific customer user.
+     *
+     * Uses a simple file-based queue stored in the uploads directory.
+     * The customer's next page load will read and clear these notifications.
+     *
+     * @param int    $userId  The target customer's user ID.
+     * @param string $message The notification message content.
+     * @return void
+     */
+    private function storeCustomerNotification(int $userId, string $message): void
+    {
+        $notifDir = PUBLIC_ROOT . '/uploads/.notifications/';
+        if (!is_dir($notifDir)) {
+            mkdir($notifDir, 0755, true);
+        }
+
+        $file = $notifDir . $userId . '.json';
+        $notifications = [];
+
+        if (file_exists($file)) {
+            $existing = json_decode(file_get_contents($file), true);
+            if (is_array($existing)) {
+                $notifications = $existing;
+            }
+        }
+
+        $notifications[] = [
+            'message'    => $message,
+            'created_at' => date('Y-m-d H:i:s'),
+        ];
+
+        file_put_contents($file, json_encode($notifications));
     }
 }

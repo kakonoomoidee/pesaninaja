@@ -318,3 +318,30 @@ function getMenuImageUrl(?string $imageName): string
 
     return MENU_UPLOAD_URL . 'default.png';
 }
+
+/**
+ * Read and consume file-based notifications for the current customer.
+ *
+ * Reads the JSON notification file for the given user ID, returns
+ * the notification messages, and deletes the file so that each
+ * notification is displayed exactly once.
+ *
+ * @param int $userId The customer user ID.
+ * @return array List of notification message strings.
+ */
+function getCustomerNotifications(int $userId): array
+{
+    $file = PUBLIC_ROOT . '/uploads/.notifications/' . $userId . '.json';
+    if (!file_exists($file)) {
+        return [];
+    }
+
+    $data = json_decode(file_get_contents($file), true);
+    unlink($file);
+
+    if (!is_array($data)) {
+        return [];
+    }
+
+    return array_column($data, 'message');
+}

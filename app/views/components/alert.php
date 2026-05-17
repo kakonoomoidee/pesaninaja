@@ -4,7 +4,8 @@
  * Flash message alert component.
  *
  * Renders styled alert banners for success, error, warning,
- * and info flash messages stored in the session.
+ * and info flash messages stored in the session. Also consumes
+ * and displays file-based customer order status notifications.
  */
 
 $flash = getFlash();
@@ -35,3 +36,24 @@ if ($flash):
     </div>
 </div>
 <?php endif; ?>
+
+<?php
+if (isLoggedIn() && !isAdmin()):
+    $customerNotifs = getCustomerNotifications(getCurrentUserId());
+    if (!empty($customerNotifs)):
+?>
+<div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-lg w-full px-4 space-y-2 animate-slide-in" id="customer-notifications">
+    <?php foreach ($customerNotifs as $notifMsg): ?>
+    <div class="bg-blue-500/10 border border-blue-500/30 text-blue-400 rounded-xl px-5 py-4 backdrop-blur-sm flex items-start gap-3 shadow-2xl">
+        <span class="flex-shrink-0 mt-0.5"><?= renderIcon('bell', 'w-5 h-5') ?></span>
+        <p class="text-sm font-medium flex-1"><?= sanitize($notifMsg) ?></p>
+        <button onclick="this.parentElement.remove()" class="flex-shrink-0 opacity-60 hover:opacity-100 transition-opacity">
+            <?= renderIcon('x', 'w-4 h-4') ?>
+        </button>
+    </div>
+    <?php endforeach; ?>
+</div>
+<?php
+    endif;
+endif;
+?>

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="PesanInAja Admin Dashboard - Manage your restaurant operations.">
     <title><?= sanitize($pageTitle ?? 'Dashboard') ?> - Admin | <?= APP_NAME ?></title>
+    <link rel="icon" type="image/png" href="<?= BASE_URL ?>/favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +22,13 @@
     </script>
 </head>
 <body class="bg-gray-950 text-gray-100 font-sans min-h-screen antialiased">
+
+<?php
+$adminOrderModel = new Order();
+$adminActiveCount = $adminOrderModel->countAllActive();
+$adminPendingActions = $adminOrderModel->countPendingActions();
+$adminRecentPending = $adminOrderModel->getRecentPending(3);
+?>
 
 <div class="flex min-h-screen">
     <!-- Sidebar -->
@@ -56,9 +64,14 @@
                     <?= renderIcon('clipboard', 'w-5 h-5') ?>
                     <span>Categories</span>
                 </a>
-                <a href="<?= BASE_URL ?>/admin/orders" id="sidebar-orders" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50 transition-all">
-                    <?= renderIcon('clipboard', 'w-5 h-5') ?>
-                    <span>Orders</span>
+                <a href="<?= BASE_URL ?>/admin/orders" id="sidebar-orders" class="sidebar-link flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50 transition-all">
+                    <span class="flex items-center gap-3">
+                        <?= renderIcon('clipboard', 'w-5 h-5') ?>
+                        <span>Orders</span>
+                    </span>
+                    <?php if ($adminActiveCount > 0): ?>
+                    <span class="bg-amber-500 text-gray-900 text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center badge-pulse"><?= $adminActiveCount ?></span>
+                    <?php endif; ?>
                 </a>
 
                 <p class="px-3 mb-3 mt-6 text-xs font-semibold text-gray-600 uppercase tracking-wider">Other</p>
@@ -92,12 +105,43 @@
     <!-- Main Content Area -->
     <div class="flex-1 lg:ml-64">
         <!-- Top Bar -->
-        <header class="sticky top-0 z-30 h-16 bg-gray-950/80 backdrop-blur-xl border-b border-gray-800/50 flex items-center px-4 sm:px-6 lg:px-8">
-            <button id="sidebar-toggle" onclick="toggleAdminSidebar()" class="lg:hidden p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/50 transition-all mr-4">
-                <?= renderIcon('menu-catalog', 'w-6 h-6') ?>
-            </button>
-            <h1 class="text-lg font-bold text-white"><?= sanitize($pageTitle ?? 'Dashboard') ?></h1>
+        <header class="sticky top-0 z-30 h-16 bg-gray-950/80 backdrop-blur-xl border-b border-gray-800/50 flex items-center justify-between px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center">
+                <button id="sidebar-toggle" onclick="toggleAdminSidebar()" class="lg:hidden p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800/50 transition-all mr-4">
+                    <?= renderIcon('menu-catalog', 'w-6 h-6') ?>
+                </button>
+                <h1 class="text-lg font-bold text-white"><?= sanitize($pageTitle ?? 'Dashboard') ?></h1>
+            </div>
+            <?php if ($adminPendingActions > 0): ?>
+            <a href="<?= BASE_URL ?>/admin/orders?status=pending" class="flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-400 text-sm font-medium hover:bg-amber-500/20 transition-all">
+                <?= renderIcon('bell', 'w-4 h-4') ?>
+                <span><?= $adminPendingActions ?> pending</span>
+            </a>
+            <?php endif; ?>
         </header>
+
+        <?php if (!empty($adminRecentPending)): ?>
+        <div class="mx-4 sm:mx-6 lg:mx-8 mt-4">
+            <div class="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-4">
+                <div class="flex items-center gap-2 mb-3">
+                    <?= renderIcon('bell', 'w-5 h-5 text-amber-400') ?>
+                    <span class="text-amber-400 font-bold text-sm">New Orders Awaiting Action</span>
+                </div>
+                <div class="space-y-2">
+                    <?php foreach ($adminRecentPending as $pending): ?>
+                    <a href="<?= BASE_URL ?>/admin/orders/<?= $pending['id'] ?>" class="flex items-center justify-between py-2 px-3 rounded-xl hover:bg-amber-500/10 transition-all group">
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 badge-pulse"></span>
+                            <span class="text-sm text-gray-300 group-hover:text-white"><?= sanitize($pending['user_full_name']) ?></span>
+                            <span class="text-xs text-gray-600">#<?= sanitize($pending['order_number']) ?></span>
+                        </div>
+                        <span class="text-sm font-semibold text-amber-400"><?= formatCurrency($pending['grand_total']) ?></span>
+                    </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
 
         <!-- Page Content -->
         <main class="p-4 sm:p-6 lg:p-8">

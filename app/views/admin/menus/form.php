@@ -2,6 +2,7 @@
 ob_start();
 $isEdit = $menu !== null;
 $formAction = $isEdit ? BASE_URL . '/admin/menus/update/' . $menu['id'] : BASE_URL . '/admin/menus/store';
+$selectedCategoryId = $isEdit ? $menu['category_id'] : (int) old('category_id');
 ?>
 
 <div class="max-w-2xl">
@@ -12,6 +13,7 @@ $formAction = $isEdit ? BASE_URL . '/admin/menus/update/' . $menu['id'] : BASE_U
     <div class="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
         <form action="<?= $formAction ?>" method="POST" enctype="multipart/form-data" id="menu-form">
             <?= csrfField() ?>
+            <input type="hidden" id="category_id" name="category_id" value="<?= $selectedCategoryId ?>">
 
             <div class="space-y-5">
                 <div>
@@ -22,16 +24,21 @@ $formAction = $isEdit ? BASE_URL . '/admin/menus/update/' . $menu['id'] : BASE_U
                 </div>
 
                 <div>
-                    <label for="category_id" class="block text-sm font-semibold text-gray-300 mb-2">Category</label>
-                    <select id="category_id" name="category_id"
-                            class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all">
-                        <option value="">Select Category</option>
+                    <label class="block text-sm font-semibold text-gray-300 mb-3">Category</label>
+                    <div class="flex flex-wrap gap-2" id="category-pills">
+                        <button type="button"
+                                class="category-pill px-4 py-2 rounded-xl text-sm font-medium border transition-all duration-200 <?= $selectedCategoryId === 0 ? 'bg-amber-500 text-gray-900 border-amber-500 shadow-lg shadow-amber-500/20' : 'bg-gray-900/50 text-gray-400 border-gray-700/50 hover:border-gray-600' ?>"
+                                data-category-id="0">
+                            None
+                        </button>
                         <?php foreach ($categories as $category): ?>
-                        <option value="<?= $category['id'] ?>" <?= ($isEdit && $menu['category_id'] == $category['id']) ? 'selected' : '' ?>>
+                        <button type="button"
+                                class="category-pill px-4 py-2 rounded-xl text-sm font-medium border transition-all duration-200 <?= $selectedCategoryId === (int) $category['id'] ? 'bg-amber-500 text-gray-900 border-amber-500 shadow-lg shadow-amber-500/20' : 'bg-gray-900/50 text-gray-400 border-gray-700/50 hover:border-gray-600' ?>"
+                                data-category-id="<?= $category['id'] ?>">
                             <?= sanitize($category['name']) ?>
-                        </option>
+                        </button>
                         <?php endforeach; ?>
-                    </select>
+                    </div>
                 </div>
 
                 <div>
@@ -43,16 +50,19 @@ $formAction = $isEdit ? BASE_URL . '/admin/menus/update/' . $menu['id'] : BASE_U
 
                 <div>
                     <label for="price" class="block text-sm font-semibold text-gray-300 mb-2">Price (Rp) *</label>
-                    <input type="number" id="price" name="price" required min="0" step="500"
+                    <input type="number" id="price" name="price" required min="0" step="1"
                            class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
-                           value="<?= $isEdit ? $menu['price'] : old('price') ?>">
+                           placeholder="e.g., 25000"
+                           value="<?= $isEdit ? (int) $menu['price'] : old('price') ?>">
+                    <p id="price-warning" class="text-xs text-red-400 mt-1 hidden">Decimals are not allowed. Enter a whole number in Rupiah (e.g., 25000).</p>
+                    <p id="price-hint" class="text-xs text-gray-600 mt-1">Enter price in Rupiah without dots or commas.</p>
                 </div>
 
                 <div>
                     <label for="image" class="block text-sm font-semibold text-gray-300 mb-2">Image</label>
                     <?php if ($isEdit && $menu['image']): ?>
                     <div class="mb-3">
-                        <img src="<?= MENU_UPLOAD_URL . $menu['image'] ?>" alt="Current image" class="w-32 h-32 object-cover rounded-xl border border-gray-700/50">
+                        <img src="<?= getMenuImageUrl($menu['image']) ?>" alt="Current image" class="w-32 h-32 object-cover rounded-xl border border-gray-700/50">
                         <p class="text-xs text-gray-500 mt-1">Current image. Upload a new one to replace.</p>
                     </div>
                     <?php endif; ?>

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="PesanInAja - Order delicious food online with ease. Browse our menu, add to cart, and enjoy!">
     <title><?= sanitize($pageTitle ?? 'Home') ?> - <?= APP_NAME ?></title>
+    <link rel="icon" type="image/png" href="<?= BASE_URL ?>/favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +22,14 @@
     </script>
 </head>
 <body class="bg-gray-950 text-gray-100 font-sans min-h-screen flex flex-col antialiased">
+
+<?php
+$activeOrderCount = 0;
+if (isLoggedIn() && !isAdmin()) {
+    $orderModelNav = new Order();
+    $activeOrderCount = $orderModelNav->countActiveByUserId(getCurrentUserId());
+}
+?>
 
 <!-- Navigation -->
 <nav class="fixed top-0 left-0 right-0 z-40 bg-gray-950/80 backdrop-blur-xl border-b border-gray-800/50">
@@ -53,8 +62,11 @@
                         <span class="absolute -top-1 -right-1 bg-amber-500 text-gray-900 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center"><?= $cartCount ?></span>
                         <?php endif; ?>
                     </a>
-                    <a href="<?= BASE_URL ?>/orders" id="nav-orders" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50 transition-all duration-200">
+                    <a href="<?= BASE_URL ?>/orders" id="nav-orders" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50 transition-all duration-200 relative">
                         <?= renderIcon('clipboard', 'w-4 h-4 inline-block mr-1 -mt-0.5') ?> Orders
+                        <?php if ($activeOrderCount > 0): ?>
+                        <span class="absolute -top-1 -right-1 bg-blue-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center badge-pulse"><?= $activeOrderCount ?></span>
+                        <?php endif; ?>
                     </a>
                     <?php endif; ?>
 
@@ -94,7 +106,7 @@
             <?php if (isLoggedIn()): ?>
                 <?php if (!isAdmin()): ?>
                 <a href="<?= BASE_URL ?>/cart" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50">Cart<?php if (isset($cartCount) && $cartCount > 0) echo ' (' . $cartCount . ')'; ?></a>
-                <a href="<?= BASE_URL ?>/orders" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50">My Orders</a>
+                <a href="<?= BASE_URL ?>/orders" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-800/50">Orders<?php if ($activeOrderCount > 0) echo ' (' . $activeOrderCount . ')'; ?></a>
                 <?php endif; ?>
                 <?php if (isAdmin()): ?>
                 <a href="<?= BASE_URL ?>/admin" class="block px-4 py-3 rounded-lg text-sm font-medium text-amber-400 hover:bg-amber-500/10">Dashboard</a>

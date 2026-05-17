@@ -25,26 +25,33 @@
                             <label for="customer_name" class="block text-sm font-semibold text-gray-300 mb-2">Full Name *</label>
                             <input type="text" id="customer_name" name="customer_name" required
                                    class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                                   placeholder="Enter your full name"
                                    value="<?= sanitize($user['full_name'] ?? '') ?>">
+                            <p class="text-xs text-gray-600 mt-1">Name of the person receiving the order.</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
                                 <label for="customer_phone" class="block text-sm font-semibold text-gray-300 mb-2">Phone Number</label>
                                 <input type="tel" id="customer_phone" name="customer_phone"
                                        class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                                       placeholder="e.g., 081234567890"
                                        value="<?= sanitize($user['phone'] ?? '') ?>">
+                                <p class="text-xs text-gray-600 mt-1">Active number for delivery contact.</p>
                             </div>
                             <div>
                                 <label for="notes" class="block text-sm font-semibold text-gray-300 mb-2">Order Notes</label>
                                 <input type="text" id="notes" name="notes"
                                        class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
                                        placeholder="e.g., Extra spicy, no onion">
+                                <p class="text-xs text-gray-600 mt-1">Special instructions for the kitchen.</p>
                             </div>
                         </div>
                         <div>
                             <label for="customer_address" class="block text-sm font-semibold text-gray-300 mb-2">Delivery Address</label>
                             <textarea id="customer_address" name="customer_address" rows="3"
-                                      class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all resize-none"><?= sanitize($user['address'] ?? '') ?></textarea>
+                                      class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700/50 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all resize-none"
+                                      placeholder="e.g., Jl. Sudirman No. 123, RT 01/RW 02, Jakarta Selatan"><?= sanitize($user['address'] ?? '') ?></textarea>
+                            <p class="text-xs text-gray-600 mt-1">Complete address including building name, floor, or nearby landmark.</p>
                         </div>
                     </div>
                 </div>

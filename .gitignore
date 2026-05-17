@@ -19,6 +19,8 @@
 /public/uploads/payments/*
 !/public/uploads/payments/.gitkeep
 
+/public/uploads/.notifications/
+
 # -------------------------------------------------------
 # Logs & Debug
 # -------------------------------------------------------

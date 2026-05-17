@@ -111,3 +111,26 @@ select option {
     background-color: #1f2937;
     color: #f3f4f6;
 }
+
+/* Remove number input spinner arrows */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* Notification badge pulse */
+@keyframes badgePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+.badge-pulse {
+    animation: badgePulse 2s ease-in-out infinite;
+}

@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Proxy static asset directories to public/
+RewriteRule ^(css|js|uploads)(/.*)?$ public/$1$2 [L]
+
+# Handle root URL
+RewriteRule ^$ public/index.php [L]
+
+# Route all non-file, non-directory requests to the front controller
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)$ public/index.php?url=$1 [QSA,L]
